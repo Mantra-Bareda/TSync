@@ -265,8 +265,10 @@ def logout():
 
 # --- APP ROUTES ---
 @app.route('/')
-@login_required
-def index(): return render_template('home.html')
+def index():
+    if 'user_id' in session:
+        return render_template('home.html')
+    return render_template('landing.html')
 
 
 

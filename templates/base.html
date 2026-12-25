@@ -12,6 +12,7 @@
     <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
 </head>
 <body>
     <div class="nav-wrapper">

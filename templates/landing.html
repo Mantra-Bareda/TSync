@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="landing-root">
+
+    <!-- 1. HERO + LIVE E2EE PREVIEW -->
+    <section class="landing-hero" aria-label="Introduction">
+        <div class="hero-copy">
+            <h1 class="hero-title">One workspace for your encrypted notes, tasks, diary, and plans.</h1>
+            <p class="hero-subhead">
+                TSync brings together real-time chats, priority task lists, a date-indexed diary, reminders, and nested project planners. Your personal entries are encrypted with AES in your browser before they ever reach the database.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('register') }}" class="btn-primary-landing">Create free account</a>
+                <a href="{{ url_for('login') }}" class="link-quiet">Already have an account? Log in</a>
+            </div>
+            <p class="hero-facts">
+                Email or Google Sign-In supported. Sessions lock automatically after 10 minutes of inactivity.
+            </p>
+        </div>
+
+        <!-- Signature Interactive Moment: Live Client-Side Encryption Preview -->
+        <div class="crypto-preview-card" aria-label="Interactive client-side encryption preview">
+            <div class="crypto-preview-header">
+                <span class="crypto-preview-title">See what the server stores</span>
+                <div class="crypto-tabs" role="tablist" aria-label="Sample module data">
+                    <button type="button" class="crypto-tab-btn active" data-sample="todo" role="tab" aria-selected="true">Todo</button>
+                    <button type="button" class="crypto-tab-btn" data-sample="diary" role="tab" aria-selected="false">Diary</button>
+                    <button type="button" class="crypto-tab-btn" data-sample="planner" role="tab" aria-selected="false">Planner</button>
+                    <button type="button" class="crypto-tab-btn" data-sample="chat" role="tab" aria-selected="false">Chat</button>
+                </div>
+            </div>
+
+            <div class="crypto-stage">
+                <div class="crypto-label-row">
+                    <label for="live-plain-input">In your browser (editable plaintext)</label>
+                    <span class="mono">AES-256</span>
+                </div>
+                <textarea id="live-plain-input" class="crypto-input" rows="3" spellcheck="false">[Important] Finalize project architecture notes before 5 PM</textarea>
+            </div>
+
+            <div class="crypto-stage">
+                <div class="crypto-label-row">
+                    <span>Sent to MongoDB (live ciphertext)</span>
+                    <span class="mono">crypto.js</span>
+                </div>
+                <div id="live-cipher-output" class="crypto-output mono" aria-live="polite">Encrypting...</div>
+            </div>
+
+            <div class="crypto-footer-note">
+                <span>Encrypted locally with a 256-bit sync key</span>
+                <span class="mono">PBKDF2 · 10,000 iterations</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. FIVE REAL MODULES (Interactive Tabbed Explorer) -->
+    <section class="landing-section" aria-label="Workspace modules">
+        <div class="section-header">
+            <h2 class="section-title">Five tools in one quiet interface</h2>
+            <p class="section-desc">
+                Switch between personal organization and friend messaging without juggling separate accounts or tabs.
+            </p>
+        </div>
+
+        <div class="module-tabs" role="tablist" aria-label="TSync modules">
+            <button type="button" class="module-tab-btn active" data-module="chats" role="tab" aria-selected="true">Chats</button>
+            <button type="button" class="module-tab-btn" data-module="todo" role="tab" aria-selected="false">Todo</button>
+            <button type="button" class="module-tab-btn" data-module="diary" role="tab" aria-selected="false">Diary</button>
+            <button type="button" class="module-tab-btn" data-module="reminders" role="tab" aria-selected="false">Reminders</button>
+            <button type="button" class="module-tab-btn" data-module="planner" role="tab" aria-selected="false">Planner</button>
+        </div>
+
+        <!-- Panel: Chats -->
+        <div class="module-panel" id="panel-chats" role="tabpanel">
+            <div class="module-info">
+                <h3>Personal notes, direct messages, and group chats</h3>
+                <p>
+                    Use private chat rooms as an encrypted cross-device scratchpad, or connect with friends by display name for real-time messaging over Socket.IO.
+                </p>
+                <ul class="module-spec-list">
+                    <li>Friend discovery and request management by unique display name</li>
+                    <li>Edit or multi-delete messages in real time</li>
+                    <li>Share images, videos, and PDFs via Cloudinary with proxied downloads</li>
+                </ul>
+            </div>
+            <div class="module-mockup" aria-hidden="true">
+                <div class="mockup-bar">
+                    <span>Direct &amp; Personal Chats</span>
+                    <span class="mono">/chat</span>
+                </div>
+                <div class="mockup-row">
+                    <span>Personal Scratchpad</span>
+                    <span class="mono">Encrypted</span>
+                </div>
+                <div class="mockup-row">
+                    <span>Project Group Room</span>
+                    <span class="mono">Socket.IO</span>
+                </div>
+                <div class="mockup-row">
+                    <span>architecture_spec.pdf</span>
+                    <span class="mono">Proxied</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Todo -->
+        <div class="module-panel" id="panel-todo" role="tabpanel" hidden>
+            <div class="module-info">
+                <h3>Multi-list tasks with priority levels</h3>
+                <p>
+                    Organize work into separate lists, tag tasks as Important, Routine, or Normal, reorder items as priorities shift, or paste multiple lines at once.
+                </p>
+                <ul class="module-spec-list">
+                    <li>Client-side AES encryption for task titles before saving</li>
+                    <li>Bulk task creation for fast list setup</li>
+                    <li>Drag-and-drop ordering synced per list</li>
+                </ul>
+            </div>
+            <div class="module-mockup" aria-hidden="true">
+                <div class="mockup-bar">
+                    <span>Weekly Sprint</span>
+                    <span class="mono">/todo</span>
+                </div>
+                <div class="mockup-row">
+                    <span><span class="priority-dot" style="background: var(--priority-important);"></span>Review database indexes</span>
+                    <span class="mono">Important</span>
+                </div>
+                <div class="mockup-row">
+                    <span><span class="priority-dot" style="background: var(--priority-routine);"></span>Sync weekly reading notes</span>
+                    <span class="mono">Routine</span>
+                </div>
+                <div class="mockup-row">
+                    <span><span class="priority-dot" style="background: var(--priority-normal);"></span>Clean up draft attachments</span>
+                    <span class="mono">Normal</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Diary -->
+        <div class="module-panel" id="panel-diary" role="tabpanel" hidden>
+            <div class="module-info">
+                <h3>Date-indexed private journal</h3>
+                <p>
+                    Pick any calendar date to write or revisit an entry. Each entry is encrypted on your device before it is stored, keeping personal reflections unreadable on the server.
+                </p>
+                <ul class="module-spec-list">
+                    <li>One-click navigation across dates with creation and update timestamps</li>
+                    <li>Plaintext never leaves your browser unencrypted</li>
+                    <li>Works across both Earth-Drawn Light and Dark themes</li>
+                </ul>
+            </div>
+            <div class="module-mockup" aria-hidden="true">
+                <div class="mockup-bar">
+                    <span>Daily Journal Entry</span>
+                    <span class="mono">/diary</span>
+                </div>
+                <div class="mockup-row">
+                    <span>Date: 2026-12-25</span>
+                    <span class="mono">Saved locally</span>
+                </div>
+                <div class="mockup-row">
+                    <span>Wrapped with your 256-bit sync key</span>
+                    <span class="mono">AES</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Reminders -->
+        <div class="module-panel" id="panel-reminders" role="tabpanel" hidden>
+            <div class="module-info">
+                <h3>Structured reminder lists</h3>
+                <p>
+                    Group time-sensitive follow-ups into dedicated reminder lists so errands, deadlines, and recurring check-ins stay separate from your main task backlog.
+                </p>
+                <ul class="module-spec-list">
+                    <li>Create, rename, and manage multiple reminder lists</li>
+                    <li>Track completion status and timestamps per item</li>
+                    <li>Encrypted client-side alongside your diary and todos</li>
+                </ul>
+            </div>
+            <div class="module-mockup" aria-hidden="true">
+                <div class="mockup-bar">
+                    <span>Upcoming Reminders</span>
+                    <span class="mono">/reminders</span>
+                </div>
+                <div class="mockup-row">
+                    <span>Renew SSL &amp; domain records</span>
+                    <span class="mono">09:00</span>
+                </div>
+                <div class="mockup-row">
+                    <span>Send updated build link</span>
+                    <span class="mono">14:30</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Planner -->
+        <div class="module-panel" id="panel-planner" role="tabpanel" hidden>
+            <div class="module-info">
+                <h3>Nested tree planner for projects and trips</h3>
+                <p>
+                    Break complex plans into parent and child nodes, start from built-in templates, and attach reference files directly to any node in the hierarchy.
+                </p>
+                <ul class="module-spec-list">
+                    <li>Unlimited nested parent-child node hierarchy</li>
+                    <li>Cascade deletion cleans up child nodes and linked Cloudinary files</li>
+                    <li>Real-time updates saved over Socket.IO</li>
+                </ul>
+            </div>
+            <div class="module-mockup" aria-hidden="true">
+                <div class="mockup-bar">
+                    <span>Product Launch Plan</span>
+                    <span class="mono">/planner</span>
+                </div>
+                <div class="tree-node root">1. Release Checklist</div>
+                <div class="tree-node">1.1 Verify environment variables</div>
+                <div class="tree-node">1.2 Run desktop &amp; mobile layout pass</div>
+                <div class="tree-node root">2. Post-Launch Notes</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. WORKFLOWS GROUPED BY INTENT -->
+    <section class="landing-section" aria-label="Workflow summary">
+        <div class="section-header">
+            <h2 class="section-title">Organized around how you actually work</h2>
+            <p class="section-desc">
+                Once signed in, your dashboard opens directly to these modules in the same calm layout.
+            </p>
+        </div>
+
+        <div class="intent-grid">
+            <article class="intent-card">
+                <h3>Communicate and capture</h3>
+                <p>
+                    Keep encrypted personal notes in your own chat room, message accepted friends directly, or coordinate in group chats with file attachments.
+                </p>
+                <div class="intent-route mono">/chat · /global_chat · /friend_requests</div>
+            </article>
+
+            <article class="intent-card">
+                <h3>Track daily execution</h3>
+                <p>
+                    Separate daily action items in Todo from time-bound Reminders, with priority tags and fast list switching.
+                </p>
+                <div class="intent-route mono">/todo · /reminders</div>
+            </article>
+
+            <article class="intent-card">
+                <h3>Think and structure deeply</h3>
+                <p>
+                    Reflect privately in your date-indexed Diary or map multi-step projects and trips inside the hierarchical Planner tree.
+                </p>
+                <div class="intent-route mono">/diary · /planner</div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 4. ARCHITECTURE & TRUST (Verifiable Technical Facts) -->
+    <section class="landing-section" aria-label="Security architecture">
+        <div class="section-header">
+            <h2 class="section-title">How your data stays private</h2>
+            <p class="section-desc">
+                Every security boundary below is enforced directly in the application code you run.
+            </p>
+        </div>
+
+        <div class="arch-grid">
+            <div class="arch-item">
+                <span class="arch-step mono">01 · KEY GENERATION</span>
+                <h3>256-bit sync key</h3>
+                <p>Generated in your browser upon registration. The raw key never originates on the server.</p>
+            </div>
+
+            <div class="arch-item">
+                <span class="arch-step mono">02 · KEY WRAPPING</span>
+                <h3>PBKDF2 · 10,000 rounds</h3>
+                <p>Your password stretches into a wrapping key in-browser to lock and unlock your master sync key.</p>
+            </div>
+
+            <div class="arch-item">
+                <span class="arch-step mono">03 · STORAGE</span>
+                <h3>Client-side AES</h3>
+                <p>Personal chats, diary entries, todos, and reminders are encrypted locally before hitting MongoDB.</p>
+            </div>
+
+            <div class="arch-item">
+                <span class="arch-step mono">04 · SESSION HYGIENE</span>
+                <h3>10-minute auto-lock</h3>
+                <p>Flask sessions and client inactivity timers clear your active session after 10 minutes idle.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. CLOSING AUTH CALLOUT -->
+    <section class="closing-band" aria-label="Get started">
+        <div class="closing-copy">
+            <h2>Start with a clean workspace</h2>
+            <p>
+                Create an account with email or Google Sign-In, or log in to unlock your encrypted workspace.
+            </p>
+        </div>
+        <div class="closing-actions">
+            <a href="{{ url_for('register') }}" class="btn-primary-landing">Create free account</a>
+            <a href="{{ url_for('login') }}" class="link-quiet">Log in</a>
+        </div>
+    </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script>
+    (function () {
+        // --- 1. Live Client-Side Encryption Preview ---
+        const samples = {
+            todo: "[Important] Finalize project architecture notes before 5 PM",
+            diary: "Dec 25 — Quiet evening. Wrapped up the planner tree cleanup and archived old notes.",
+            planner: "Kyoto Trip -> Day 1 -> Confirm rail pass & hotel check-in",
+            chat: "Note to self: test the new /proxy_file PDF preview before deploying."
+        };
+
+        const demoKey = "tsync-demo-session-key-256bit";
+        const plainInput = document.getElementById("live-plain-input");
+        const cipherOutput = document.getElementById("live-cipher-output");
+        const sampleBtns = document.querySelectorAll(".crypto-tab-btn");
+
+        function updateCipher() {
+            const text = plainInput.value;
+            if (!text) {
+                cipherOutput.textContent = "(empty — type above to see live AES ciphertext)";
+                return;
+            }
+            if (typeof CryptoJS !== "undefined") {
+                cipherOutput.textContent = CryptoJS.AES.encrypt(text, demoKey).toString();
+            } else {
+                cipherOutput.textContent = "CryptoJS unavailable in offline mode.";
+            }
+        }
+
+        sampleBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                sampleBtns.forEach((b) => {
+                    b.classList.remove("active");
+                    b.setAttribute("aria-selected", "false");
+                });
+                btn.classList.add("active");
+                btn.setAttribute("aria-selected", "true");
+                const key = btn.getAttribute("data-sample");
+                if (samples[key]) {
+                    plainInput.value = samples[key];
+                    updateCipher();
+                }
+            });
+        });
+
+        plainInput.addEventListener("input", updateCipher);
+        updateCipher();
+
+        // --- 2. Five-Module Tab Switcher ---
+        const moduleBtns = document.querySelectorAll(".module-tab-btn");
+        const modulePanels = document.querySelectorAll(".module-panel");
+
+        moduleBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const target = btn.getAttribute("data-module");
+                moduleBtns.forEach((b) => {
+                    b.classList.remove("active");
+                    b.setAttribute("aria-selected", "false");
+                });
+                btn.classList.add("active");
+                btn.setAttribute("aria-selected", "true");
+
+                modulePanels.forEach((panel) => {
+                    panel.hidden = panel.id !== `panel-${target}`;
+                });
+            });
+        });
+    })();
+</script>
+{% endblock %}
