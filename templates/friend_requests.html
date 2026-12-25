@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: calc(100vh - 60px); padding: 20px;">
+    
+    <div style="background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 100%; max-width: 600px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--foreground); margin: 0;">Friend Requests</h2>
+            <a href="{{ url_for('global_chat') }}" class="action-btn" style="background: var(--background); border: 1px solid var(--border); color: var(--foreground); text-decoration: none; padding: 8px 16px; border-radius: 8px;">Back to Search</a>
+        </div>
+        
+        <div id="requests-list" style="display: flex; flex-direction: column; gap: 10px;">
+            {% if requests|length == 0 %}
+                <p style="color: var(--muted-fg); text-align: center;">No requests found.</p>
+            {% else %}
+                {% for req in requests %}
+                    <div style="background: var(--background); padding: 15px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 40px; height: 40px; background: var(--primary); color: var(--primary-fg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">
+                                {{ req.display_name[0] | upper }}
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="color: var(--foreground); font-weight: bold; font-size: 1.1rem;">@{{ req.display_name }}</span>
+                                {% if req.is_outgoing %}
+                                    <span style="color: var(--muted-fg); font-size: 0.8rem;">Sent to them</span>
+                                {% else %}
+                                    <span style="color: var(--primary); font-size: 0.8rem; font-weight: bold;">Received</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            {% if req.status == 'pending' %}
+                                {% if req.is_outgoing %}
+                                    <span style="color: var(--muted-fg); font-size: 0.9rem; margin-top: 10px;">Pending</span>
+                                {% else %}
+                                    <button onclick="respondRequest('{{ req.id }}', 'accepted', this)" class="action-btn" style="background: rgba(0, 255, 0, 0.2); color: #00ff00; border: 1px solid #00ff00; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer;">Accept</button>
+                                    <button onclick="respondRequest('{{ req.id }}', 'denied', this)" class="action-btn" style="background: rgba(255, 68, 68, 0.2); color: #ff4444; border: 1px solid #ff4444; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer;">Deny</button>
+                                    <button onclick="respondRequest('{{ req.id }}', 'blocked', this)" class="action-btn" style="background: rgba(128, 128, 128, 0.2); color: #888; border: 1px solid #888; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer;">Block</button>
+                                {% endif %}
+                            {% elif req.status == 'accepted' %}
+                                <span style="color: #00ff00; font-size: 0.9rem; margin-top: 10px; font-weight: bold;">Accepted</span>
+                            {% elif req.status == 'denied' %}
+                                <span style="color: #ff4444; font-size: 0.9rem; margin-top: 10px;">Denied</span>
+                            {% elif req.status == 'blocked' %}
+                                <span style="color: #888; font-size: 0.9rem; margin-top: 10px; font-weight: bold;">Blocked</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    async function respondRequest(requestId, action, btnElement) {
+        const parentDiv = btnElement.parentElement;
+        parentDiv.innerHTML = '<span style="color: var(--muted-fg); font-size: 0.9rem; margin-top: 10px;">Updating...</span>';
+        
+        try {
+            const res = await fetch("{{ url_for('respond_friend_request') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: requestId, action: action })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                if (action === 'accepted') {
+                    parentDiv.innerHTML = '<span style="color: #00ff00; font-size: 0.9rem; margin-top: 10px; font-weight: bold;">Accepted</span>';
+                } else if (action === 'denied') {
+                    parentDiv.innerHTML = '<span style="color: #ff4444; font-size: 0.9rem; margin-top: 10px;">Denied</span>';
+                } else if (action === 'blocked') {
+                    parentDiv.innerHTML = '<span style="color: #888; font-size: 0.9rem; margin-top: 10px; font-weight: bold;">Blocked</span>';
+                }
+            } else {
+                alert(data.error || "Failed to update.");
+                location.reload();
+            }
+        } catch(e) {
+            alert("Error connecting to server.");
+            location.reload();
+        }
+    }
+</script>
+{% endblock %}

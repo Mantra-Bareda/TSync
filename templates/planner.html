@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="planner-layout">
+    <!-- 1. Left Sidebar: Plans -->
+    <div class="plan-sidebar">
+        <div class="plan-sidebar-header">
+            <span>My Plans</span>
+            <button class="icon-btn-small" id="new-plan-btn" title="Create New Plan">+</button>
+        </div>
+        <div class="plan-list" id="plan-list">
+            <!-- Plans injected here -->
+        </div>
+    </div>
+
+    <!-- 2. Main Area: Hierarchical Tree -->
+    <div class="plan-main">
+        <div class="plan-header" id="plan-header" style="display: none; position: relative;">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+                <h1 class="plan-title" id="current-plan-title" style="margin-bottom: 0;">Select a Plan</h1>
+                <button class="action-btn" id="toggle-view-btn" style="padding: 6px 12px; font-size: 0.85rem;">Board View</button>
+                <button class="action-btn" id="filter-plan-btn" style="padding: 6px 12px; font-size: 0.85rem;">Filter</button>
+                <button class="action-btn" id="viz-plan-btn" style="padding: 6px 12px; font-size: 0.85rem; background: var(--primary); color: var(--primary-fg); border: none;">Visualize</button>
+                <div id="filter-dropdown" class="filter-dropdown" style="display: none;"></div>
+            </div>
+            <button class="action-btn" id="add-root-node-btn">+ Add Root Step</button>
+        </div>
+        
+        <div class="node-header-row" id="node-header-row" style="display: none;">
+            <div>Task / Step</div>
+            <div>Status</div>
+            <div>Start Date</div>
+            <div>Due Date</div>
+            <div style="text-align: center;">Action</div>
+        </div>
+        
+        <div class="plan-tree" id="plan-tree">
+            <div style="text-align: center; color: var(--muted-fg); margin-top: 50px;">
+                Select or create a plan to start organizing your life.
+            </div>
+        </div>
+        <div class="kanban-board" id="kanban-board" style="display: none;"></div>
+    </div>
+
+    <div id="context-menu" class="context-menu" style="display: none;"></div>
+
+    <!-- Visualization Modal -->
+    <div id="viz-modal" class="viz-modal" style="display: none;">
+        <div class="viz-header">
+            <h2 id="viz-title">Project Visualization</h2>
+            <button class="icon-btn-small" id="close-viz-btn" title="Close Visualization">×</button>
+        </div>
+        <div id="viz-network-container" class="viz-network-container"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/planner.js') }}?v=7"></script>{% endblock %}

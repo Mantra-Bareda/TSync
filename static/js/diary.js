@@ -1,4 +1,9 @@
-const socket = io();
+const BASE = window.location.pathname.startsWith('/tsync') ? '/tsync' : '';
+const socket = io(window.location.origin, { path: BASE + '/socket.io' });
+
+socket.on('connect_error', (err) => {
+    console.error("Socket Connection Error:", err.message);
+});
 
 // --- CUSTOM LOCAL ENCRYPTION LOGIC ---
 function customEncrypt(text) {

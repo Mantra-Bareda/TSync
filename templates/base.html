@@ -2,24 +2,32 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Make the app feel native: disable zoom, set viewport correctly -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>TSync</title>
+
+    <!-- Prevent Google Chrome Translate popup banner -->
+    <meta name="google" content="notranslate">
+    <!-- Prevent iOS/Android from automatically turning numbers, dates, or emails into blue hyperlinks -->
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <div class="nav-wrapper">
         <nav class="navbar">
-            <a href="/" class="nav-brand">
+            <a href="{{ url_for('index') }}" class="nav-brand">
                 <div class="nav-logo">T</div>
                 TSync
             </a>
             <div class="nav-links">
                 {% if session.get('user_id') %}
                     <a href="{{ url_for('index') }}" class="nav-link">Home</a>
-                    <a href="{{ url_for('chat') }}" class="nav-link">Chat</a>
+                    <a href="{{ url_for('chat') }}" class="nav-link" style="color: var(--primary); font-weight: bold;">Chats</a>
                     <a href="{{ url_for('todo') }}" class="nav-link">Todo</a>
                     <a href="{{ url_for('diary') }}" class="nav-link">Diary</a>
                     <a href="{{ url_for('reminders') }}" class="nav-link">Reminders</a>
+                    <a href="{{ url_for('planner') }}" class="nav-link">Planner</a>
                 {% else %}
                     <a href="{{ url_for('login') }}" class="nav-link">Login</a>
                     <a href="{{ url_for('register') }}" class="nav-link">Register</a>
@@ -41,10 +49,11 @@
         <div class="mobile-dropdown" id="mobile-dropdown">
             {% if session.get('user_id') %}
                 <a href="{{ url_for('index') }}" class="nav-link">Home</a>
-                <a href="{{ url_for('chat') }}" class="nav-link">Chat</a>
+                <a href="{{ url_for('chat') }}" class="nav-link" style="color: var(--primary); font-weight: bold;">Chats</a>
                 <a href="{{ url_for('todo') }}" class="nav-link">Todo</a>
                 <a href="{{ url_for('diary') }}" class="nav-link">Diary</a>
                 <a href="{{ url_for('reminders') }}" class="nav-link">Reminders</a>
+                <a href="{{ url_for('planner') }}" class="nav-link">Planner</a>
                 
                 <a href="{{ url_for('settings') }}" class="nav-link" style="color: var(--primary);">⚙️ Settings</a>
 
@@ -58,6 +67,17 @@
     </div>
 
     {% block content %}{% endblock %}
+
+    <footer class="app-footer">
+        <div class="app-footer-text">
+            Version: 3.1 | Made by Mantra Bareda
+        </div>
+        <div class="app-footer-links">
+            <a href="https://github.com/Mantra-Bareda" target="_blank">GitHub</a>
+            <a href="https://in.linkedin.com/in/mantrabareda" target="_blank">LinkedIn</a>
+            <a href="https://portfolio-mantrabareda.vercel.app/" target="_blank">Portfolio</a>
+        </div>
+    </footer>
 
     <script>
         // Bulletproof Theme & Nav Logic
@@ -82,7 +102,7 @@
         
         <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
         
-        <script src="{{ url_for('static', filename='js/crypto.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/crypto.js') }}?v=4"></script>
         
         <script>
 // ... (rest of your existing code)
@@ -107,9 +127,170 @@
                 document.onscroll = resetTimer;
             }
             inactivityTracker();
+
+            // --- Android WebView Persistent Session Heartbeat ---
+            // This logic is specifically for the native Android app wrapper.
+            // It prevents the Flask session from expiring due to inactivity in the WebView.
+            document.addEventListener('DOMContentLoaded', () => {
+                // This regex is a reliable way to detect if the app is running inside an Android WebView.
+                const isAndroidWebView = /(wv|Android.*Version\/[\d.]+.*Chrome\/[a-zA-Z0-9.]+\sMobile)/i.test(navigator.userAgent);
+
+                if (isAndroidWebView) {
+                    console.log("Android WebView detected. Starting background session heartbeat.");
+
+                    // Ping the server every 4 minutes to keep the 10-minute session alive.
+                    const fourMinutes = 240000;
+                    setInterval(async () => {
+                        try {
+                            const response = await fetch("{{ url_for('heartbeat') }}", {
+                                method: 'GET',
+                                headers: {
+                                    'Cache-Control': 'no-cache',
+                                    'X-Requested-With': 'XMLHttpRequest' // Standard header for AJAX requests
+                                }
+                            });
+
+                            if (!response.ok) {
+                                console.warn(`Session heartbeat failed with status: ${response.status}`);
+                            }
+                        } catch (error) {
+                            console.error("Session heartbeat network error:", error);
+                        }
+                    }, fourMinutes);
+                }
+            });
         </script>
 
         {% block scripts %}{% endblock %}
+
+        <script>
+            const socket = io({ transports: ['websocket'] });
+            
+            socket.on('force_logout', () => {
+                if (sessionStorage.getItem('ignore_force_logout') === 'true') {
+                    sessionStorage.removeItem('ignore_force_logout');
+                    return; // Do not log out the tab that just updated the password
+                }
+                window.location.href = "{{ url_for('logout') }}";
+            });
+            
+            // Popup for users who skipped password during registration
+            if (sessionStorage.getItem('needs_password') === 'true') {
+                const activeKey = sessionStorage.getItem('tsync_active_key');
+                if (activeKey) {
+                    const modal = document.createElement('div');
+                    modal.className = 'modal-overlay';
+                    modal.style.display = 'flex';
+                    modal.style.zIndex = '100000';
+                    modal.innerHTML = `
+                        <div class="auth-card" style="margin-top: 15vh; max-width: 400px; animation: popIn 0.4s ease;">
+                            <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Secure Your Data</h2>
+                            <p style="color: var(--muted-fg); margin-bottom: 20px; font-size: 0.95rem; line-height: 1.5;">
+                                Your account was created successfully! Please set a master password to encrypt your personal data before continuing.
+                            </p>
+                            <input type="password" id="delayed-password" class="auth-input" placeholder="Create a master password" style="width: 100%; margin-bottom: 15px;">
+                            <button id="save-delayed-password" class="auth-btn" style="width: 100%;">Save Password & Enter</button>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+
+                    document.getElementById('save-delayed-password').onclick = async () => {
+                        const pwd = document.getElementById('delayed-password').value;
+                        if (!pwd) { alert("Password cannot be empty."); return; }
+                        
+                        const btn = document.getElementById('save-delayed-password');
+                        btn.innerText = "Encrypting Data..."; btn.disabled = true;
+                        
+                        const newWrappedKey = wrapSyncKey(activeKey, pwd);
+                        const formData = new FormData();
+                        formData.append('new_password', pwd);
+                        formData.append('new_encrypted_sync_key', newWrappedKey);
+                        
+                        try {
+                            await fetch("{{ url_for('update_password') }}", { method: 'POST', body: formData });
+                            sessionStorage.removeItem('needs_password');
+                            modal.style.opacity = '0'; modal.style.pointerEvents = 'none';
+                            setTimeout(() => modal.remove(), 300);
+                        } catch(e) {
+                            alert("Error saving password. Please try again.");
+                            btn.innerText = "Save Password & Enter"; btn.disabled = false;
+                        }
+                    };
+                }
+            }
+
+            // Popup for existing users who don't have a display name
+            const hasDisplayName = "{{ session.get('display_name', '') }}" !== "";
+            if (!hasDisplayName) {
+                const dnModal = document.createElement('div');
+                dnModal.className = 'modal-overlay';
+                dnModal.style.display = 'flex';
+                dnModal.style.zIndex = '100001';
+                dnModal.innerHTML = `
+                    <div class="auth-card" style="margin-top: 15vh; max-width: 400px; animation: popIn 0.4s ease;">
+                        <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Welcome to TSync Global!</h2>
+                        <p style="color: var(--muted-fg); margin-bottom: 20px; font-size: 0.95rem; line-height: 1.5;">
+                            We are introducing Global Chat! Please set a public Display Name so your friends can find you.
+                        </p>
+                        <input type="text" id="delayed-display-name" class="auth-input" placeholder="Enter your Display Name" style="width: 100%; margin-bottom: 5px;" onblur="checkDisplayNameGlobal('delayed-display-name', 'delayed-dn-error')">
+                        <div id="delayed-dn-error" style="margin-bottom: 10px; font-size: 0.85rem; padding-left: 5px;"></div>
+                        <button id="save-delayed-display-name" class="auth-btn" style="width: 100%;">Save & Continue</button>
+                    </div>
+                `;
+                document.body.appendChild(dnModal);
+
+                document.getElementById('save-delayed-display-name').onclick = async () => {
+                    const dname = document.getElementById('delayed-display-name').value.trim();
+                    if (!dname) { alert("Display Name cannot be empty."); return; }
+                    
+                    const btn = document.getElementById('save-delayed-display-name');
+                    btn.innerText = "Saving..."; btn.disabled = true;
+                    
+                    try {
+                        const res = await fetch("{{ url_for('set_display_name') }}", { 
+                            method: 'POST', 
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ display_name: dname })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            dnModal.style.opacity = '0'; dnModal.style.pointerEvents = 'none';
+                            setTimeout(() => dnModal.remove(), 300);
+                        } else {
+                            alert(data.error || "Failed to save Display Name.");
+                            btn.innerText = "Save & Continue"; btn.disabled = false;
+                        }
+                    } catch(e) {
+                        alert("Error saving Display Name. Please try again.");
+                        btn.innerText = "Save & Continue"; btn.disabled = false;
+                    }
+                };
+                
+                async function checkDisplayNameGlobal(inputId, errorId) {
+                    const input = document.getElementById(inputId);
+                    const errorSpan = document.getElementById(errorId);
+                    if (!input || !errorSpan) return;
+                    if (!input.value.trim()) { errorSpan.innerHTML = ''; return; }
+                    
+                    try {
+                        const res = await fetch("{{ url_for('check_display_name') }}", {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ display_name: input.value.trim() })
+                        });
+                        const data = await res.json();
+                        if (data.available) {
+                            errorSpan.innerHTML = '<span style="color: #00ff00;">Available!</span>';
+                        } else {
+                            let msg = '<span style="color: #ff4444;">' + data.error + '</span>';
+                            if (data.suggestions) {
+                                msg += '<br><span style="font-size: 0.8rem; color: var(--muted-fg);">Suggestions: ' + data.suggestions.join(', ') + '</span>';
+                            }
+                            errorSpan.innerHTML = msg;
+                        }
+                    } catch(e) {}
+                }
+            }
+        </script>
     {% endif %}
 </body>
 </html>

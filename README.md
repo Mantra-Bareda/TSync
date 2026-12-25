@@ -1,91 +1,130 @@
 # TSync
 
-![Status](https://img.shields.io/badge/Status-Live-success)
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Flask](https://img.shields.io/badge/Flask-WebSockets-lightgrey)
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green)
-
-**Live Demo:** [TSync is currently live and deployed on Render!](https://tsync-app.onrender.com)
+A web-based synchronization and productivity platform designed to simplify communication, data sharing, and coordinated workflows between users.
 
 ## Overview
-TSync is a full-stack, real-time productivity suite designed to seamlessly manage notes, daily diary entries, and smart reminders. Built with a heavy emphasis on data privacy, TSync utilizes custom client-side encryption to ensure that all personal journal entries are encrypted in the browser before they ever reach the cloud database. 
 
-With a beautiful, glassmorphic UI, Light/Dark themes, and instant WebSockets syncing, TSync provides a premium app-like experience across both desktop and mobile devices.
+TSync is a full-stack web application built to explore real-world application development, API communication, database integration, and frontend-backend interaction.
 
-##  Major Features
+The project focuses on building a structured application rather than a simple static website, with separate frontend and backend responsibilities and persistent data management.
 
-###  Privacy-First Client-Side Encryption
-* **Zero-Knowledge Architecture:** Diary entries and secure notes are encrypted and decrypted locally in the browser using a custom session-based `crypto.js` engine. 
-* **Secure Sync Key:** The encryption key is dynamically unlocked via the user's password during login and held safely in `sessionStorage`. The backend only stores the encrypted ciphertext.
+## Features
 
-###  Real-Time WebSockets
-* Powered by **Flask-SocketIO** and **gevent**.
-* Actions taken on one device instantly reflect across all active sessions without needing to refresh the page.
+* User-oriented web interface
+* Frontend and backend integration
+* API-based communication
+* Persistent database storage
+* Structured application architecture
+* Responsive web interface
+* Data handling between client and server
+* Modular components for easier development and maintenance
 
-###  Calendar-Driven Diary
-* A dedicated journaling workspace featuring a dynamic, interactive calendar.
-* **Mobile-Optimized:** Features a smart, collapsible calendar widget on mobile devices to maximize writing space.
-* Seamlessly edit, save, and browse past entries with instant cloud syncing.
+## Tech Stack
 
-###  Smart NLP Reminders
-* A powerful three-pane task management system.
-* Create custom lists, use smart filters (e.g., Command-K style search), and organize tasks.
-* Real-time checkbox syncing and task editing.
+**Frontend**
 
-###  Premium Responsive UI
-* **Glassmorphism Design:** Beautiful translucent navbars, soft shadows, and modern typography.
-* **Theme Support:** Fully supports both Earth-Drawn (Light) and Premium Tech (Dark) themes.
-* **Mobile-First:** Sidebars intelligently convert into scrollable pill-tabs, and detail panels transform into slide-over modals on smaller screens.
+* HTML
+* CSS
+* JavaScript
 
-##  Technology Stack
+**Backend**
 
-**Frontend:**
-* HTML5, CSS3 (Custom Variables, Flexbox/Grid)
-* Vanilla JavaScript (DOM manipulation, Socket.io client, local encryption)
+* Flask + WebSockets
 
-**Backend:**
-* Python 3.11
-* Flask & Flask-SocketIO
-* `gevent` & `gevent-websocket` (Production WebSocket Workers)
-* PyMongo (MongoDB Driver)
+**Database**
 
-**Database & Cloud:**
-* **MongoDB Atlas:** Hosted cloud NoSQL database.
-* **Cloudinary:** Media and file attachment management.
-* **Render:** Live production hosting environment.
+* MongoDB
 
-##  Local Development Setup
+**Tools**
 
-Want to run TSync on your own machine? Follow these steps:
+* Git
+* GitHub
+* VS Code
 
-### 1. Clone the Repository
-```bash
-git clone [https://github.com/Mantra-Bareda/TSync.git](https://github.com/Mantra-Bareda/TSync.git)
-cd TSync
+## Architecture
+
+The application follows a client-server architecture:
+
+```text
+Frontend
+   |
+   | HTTP / API Requests
+   v
+Backend
+   |
+   | Database Operations
+   v
+Database
 ```
 
-### 2. Install Dependencies
-Make sure you have Python 3 installed.
-```bash
-pip install -r requirements.txt
+The frontend is responsible for the user interface and interaction, while the backend handles application logic, API requests, validation, and database operations.
+
+## Project Structure
+
+```text
+TSync/
+├── frontend/
+├── backend/
+├── database/
+├── static/
+├── templates/
+├── README.md
+└── ...
 ```
 
-### 3. Environment Variables
-Create a `.env` file in the root directory and add your secure keys:
-```ini
-MONGO_URI=mongodb+srv://<username>:<password>@cluster... ##get it from mongodb website
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
-*(Never upload your `.env` file to GitHub!)*
+Update this structure according to the actual repository before publishing.
 
-### 4. Run the Application
-Start the Flask-SocketIO server:
-```bash
-python app.py
-```
-Open your browser and navigate to `http://localhost:5000` (or the port specified in your terminal).
+## Screenshots
 
----
-*Designed and built with ❤️*
+### Application Interface
+
+Add a screenshot of the main application interface here.
+
+```text
+![TSync Interface](screenshots/dashboard.png)
+```
+
+### Additional Screens
+
+If applicable, add screenshots showing:
+
+* Main dashboard
+* Important application workflow
+* API/data interaction
+* Mobile or responsive layout
+
+Avoid adding screenshots just for decoration. Each image should demonstrate something useful about the project.
+
+## What I Learned
+
+Through TSync, I worked with:
+
+* Designing a complete web application structure
+* Connecting frontend components with backend APIs
+* Handling and validating application data
+* Working with persistent databases
+* Organizing code into maintainable modules
+* Debugging frontend-backend communication
+* Using Git and GitHub for project version control
+
+## Future Improvements
+
+Possible improvements include:
+
+* Improved authentication and authorization
+* Better error handling
+* More comprehensive automated testing
+* Performance optimization
+* Improved API documentation
+* Deployment with a production-ready infrastructure
+
+## Status
+
+**Development / Personal Project**
+
+The project is actively maintained and may receive additional features and improvements.
+
+LIVE LINK - https://tsync-app.onrender.com
+
+
+

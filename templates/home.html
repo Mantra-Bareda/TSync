@@ -11,8 +11,8 @@
         
         <a href="{{ url_for('chat') }}" class="feature-card">
             <div class="feature-icon">💬</div>
-            <div class="feature-title">TSync Chat</div>
-            <div class="feature-desc">Secure, end-to-end encrypted personal clipboard and cross-device file syncing.</div>
+            <div class="feature-title">Chats</div>
+            <div class="feature-desc">Connect with friends or securely sync encrypted personal notes across your devices.</div>
         </a>
         
         <a href="{{ url_for('todo') }}" class="feature-card">
@@ -32,6 +32,13 @@
             <div class="feature-title">Reminders</div>
             <div class="feature-desc">Never forget an important task with synchronized notifications.</div>
         </a>
+        <!-- Planner Card -->
+<a href="{{ url_for('planner') }}" class="feature-card">
+    <div class="feature-icon" style="background: var(--primary); filter: hue-rotate(45deg);">📋</div>
+    <div class="feature-title">Planner</div>
+    <div class="feature-desc">Organize complex projects, events, or trips with a nested hierarchical tree, smart templates, and file attachments.</div>
+</a>
+
 
     </div>
 </div>

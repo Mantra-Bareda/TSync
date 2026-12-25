@@ -5,15 +5,36 @@
     <div class="auth-card">
         <h2>Create an Account</h2>
         
-        <form id="register-form" action="{{ url_for('register') }}" method="POST">
-            <input type="text" id="reg-username" name="username" class="auth-input" placeholder="Username" required>
-            <input type="password" id="reg-password" name="password" class="auth-input" placeholder="Password" required>
-            
-            <input type="hidden" id="encrypted-sync-key" name="encrypted_sync_key" value="">
-            
+        <button type="button" id="google-register-btn" class="auth-btn" style="background: #db4437; color: white;">Register with Google</button>
+        
+        <form id="hidden-google-form" action="{{ url_for('register') }}" method="POST" style="display: none;">
+            <input type="hidden" name="username" id="google-username">
+            <input type="hidden" name="display_name" id="google-display-name">
+            <input type="hidden" name="password" id="google-password">
+            <input type="hidden" name="encrypted_sync_key" id="google-sync-key">
+        </form>
+
+        <form action="{{ url_for('register') }}" method="POST" style="margin-top: 15px;" onsubmit="return processStandardRegistration()">
+            <input type="email" name="username" class="auth-input" placeholder="Email ID (Username)" required>
+            <input type="text" id="standard-display-name" name="display_name" class="auth-input" placeholder="Display Name (Public)" required onblur="checkDisplayName('standard-display-name', 'standard-dn-error')">
+            <div id="standard-dn-error" style="margin-top: -10px; margin-bottom: 10px; font-size: 0.85rem; padding-left: 5px;"></div>
+            <input type="password" name="password" id="standard-register-password" class="auth-input" placeholder="Password" required>
+            <input type="hidden" name="encrypted_sync_key" id="standard-register-sync-key">
             <button type="submit" class="auth-btn">Register</button>
         </form>
         
+        <script>
+            function processStandardRegistration() {
+                const pwd = document.getElementById('standard-register-password').value;
+                if (!pwd) return false; // Let HTML5 validation handle empty
+                const rawKey = generateMasterSyncKey();
+                const wrappedKey = wrapSyncKey(rawKey, pwd);
+                setActiveKey(rawKey);
+                document.getElementById('standard-register-sync-key').value = wrappedKey;
+                return true;
+            }
+        </script>
+
         <a href="{{ url_for('login') }}" class="auth-link">Already have an account? Login</a>
         
         {% if error %}
@@ -21,28 +42,105 @@
         {% endif %}
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-<script src="{{ url_for('static', filename='js/crypto.js') }}"></script>
+<script src="{{ url_for('static', filename='js/crypto.js') }}?v=4"></script>
 
-<script>
-    document.getElementById('register-form').addEventListener('submit', function(e) {
-        e.preventDefault(); 
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
-        const password = document.getElementById('reg-password').value;
+    // 👇 PASTE YOUR FIREBASE CONFIG HERE 👇
+    const firebaseConfig = {
+    apiKey: "AIzaSyBlhJ8xgo7jsDsr7Ekothpb3lEjmtW38jo",
+    authDomain: "tsync-d794c.firebaseapp.com",
+    projectId: "tsync-d794c",
+    storageBucket: "tsync-d794c.firebasestorage.app",
+    messagingSenderId: "83076739564",
+    appId: "1:83076739564:web:a6285d6920d441ffc650c9",
+    measurementId: "G-PEWGWYHLWE"
+  };
+    // 👆 END FIREBASE CONFIG 👆
 
-        // 1. Generate & Lock Key
-        const rawSyncKey = generateMasterSyncKey();
-        const wrappedKey = wrapSyncKey(rawSyncKey, password);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
 
-        // 2. Put it in form
-        document.getElementById('encrypted-sync-key').value = wrappedKey;
+    document.getElementById('google-register-btn').addEventListener('click', () => {
+        signInWithPopup(auth, provider).then((result) => {
+            const email = result.user.email;
+            
+            // Custom modal for password and display name
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+            modal.style.zIndex = '100000';
+            modal.innerHTML = `
+                <div class="auth-card" style="margin-top: 15vh; max-width: 400px; animation: popIn 0.4s ease;">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Complete Registration</h2>
+                    <p style="color: var(--muted-fg); margin-bottom: 20px; font-size: 0.95rem; line-height: 1.5;">
+                        Google Sign-In Success! Please enter a public display name and a secure master password to encrypt your personal data.
+                    </p>
+                    <input type="text" id="google-modal-display-name" class="auth-input" placeholder="Display Name (Public)" required style="width: 100%; margin-bottom: 5px;" onblur="checkDisplayName('google-modal-display-name', 'google-dn-error')">
+                    <div id="google-dn-error" style="margin-bottom: 10px; font-size: 0.85rem; padding-left: 5px;"></div>
+                    <input type="password" id="google-modal-password" class="auth-input" placeholder="Create a master password" style="width: 100%; margin-bottom: 15px;">
+                    <button id="save-google-details" class="auth-btn" style="width: 100%;">Save & Continue</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('save-google-details').onclick = () => {
+                let password = document.getElementById('google-modal-password').value;
+                const displayName = document.getElementById('google-modal-display-name').value;
+                
+                if (!displayName) { alert("Display name is required."); return; }
+                
+                let needsPassword = false;
+                if (!password) {
+                    password = "TEMP_NO_PASS"; // Let them through, ask later!
+                    needsPassword = true;
+                }
 
-        // 3. Save locally and Submit
-        setActiveKey(rawSyncKey);
-        this.submit();
+                const rawKey = generateMasterSyncKey();
+                const wrappedKey = wrapSyncKey(rawKey, password);
+
+                setActiveKey(rawKey);
+                if (needsPassword) sessionStorage.setItem('needs_password', 'true');
+
+                document.getElementById('google-username').value = email;
+                document.getElementById('google-display-name').value = displayName;
+                document.getElementById('google-password').value = password;
+                document.getElementById('google-sync-key').value = wrappedKey;
+                document.getElementById('hidden-google-form').submit();
+            };
+
+        }).catch((error) => {
+            console.error("Google Registration Error", error);
+            alert("Google Sign-In Failed: " + error.message + "\n\n(If testing locally, make sure you use http://localhost:5000 instead of 127.0.0.1)");
+        });
     });
+    
+    async function checkDisplayName(inputId, errorId) {
+        const input = document.getElementById(inputId);
+        const errorSpan = document.getElementById(errorId);
+        if (!input || !errorSpan) return;
+        if (!input.value.trim()) { errorSpan.innerHTML = ''; return; }
+        
+        try {
+            const res = await fetch("{{ url_for('check_display_name') }}", {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ display_name: input.value.trim() })
+            });
+            const data = await res.json();
+            if (data.available) {
+                errorSpan.innerHTML = '<span style="color: #00ff00;">Available!</span>';
+            } else {
+                let msg = '<span style="color: #ff4444;">' + data.error + '</span>';
+                if (data.suggestions) {
+                    msg += '<br><span style="font-size: 0.8rem; color: var(--muted-fg);">Suggestions: ' + data.suggestions.join(', ') + '</span>';
+                }
+                errorSpan.innerHTML = msg;
+            }
+        } catch(e) {}
+    }
 </script>
 {% endblock %}

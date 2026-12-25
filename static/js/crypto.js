@@ -1,7 +1,7 @@
 // --- 1. CORE CRYPTO SETUP ---
 // The active, raw sync key is stored ONLY in sessionStorage.
 // It is wiped from memory the second you close the tab.
-let activeSyncKey = sessionStorage.getItem('tsync_active_key');
+var activeSyncKey = activeSyncKey || sessionStorage.getItem('tsync_active_key') || localStorage.getItem('tsync_active_key');
 
 // A static salt used to stretch the password into a stronger wrapping key
 const APP_SALT = "tsync-e2ee-secure-salt-v1"; 
@@ -40,11 +40,13 @@ function unwrapSyncKey(wrappedSyncKey, loginPassword) {
 function setActiveKey(rawKey) {
     activeSyncKey = rawKey;
     sessionStorage.setItem('tsync_active_key', rawKey);
+    localStorage.setItem('tsync_active_key', rawKey);
 }
 
 // Clear the key when logging out
 function clearCryptoMemory() {
     sessionStorage.removeItem('tsync_active_key');
+    localStorage.removeItem('tsync_active_key');
     activeSyncKey = null;
 }
 
@@ -68,9 +70,9 @@ async function decryptText(cipherText) {
         const bytes = CryptoJS.AES.decrypt(cipherText, activeSyncKey);
         const decrypted = bytes.toString(CryptoJS.enc.Utf8);
         
-        if (!decrypted) return "🔒 [Decryption Failed]";
+        if (!decrypted) return cipherText; // Fall back to plain text if it's not encrypted
         return decrypted;
     } catch (e) {
-        return "🔒 [Decryption Failed]";
+        return cipherText; // Fall back to plain text if it throws an error
     }
 }

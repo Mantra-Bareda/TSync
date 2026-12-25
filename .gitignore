@@ -1,12 +1,47 @@
-# Virtual Environments
+# Environments
+my_local_env/
+master_env/
+.venv/
 venv/
 env/
+node_modules/
+etc/
+secrets/
+.claude/
+.vscode/
+.idea/
 
-# Environment Variables / Secrets
+# Secrets, Credentials, and Databases
 .env
+.env.*
+!.env.example
+*firebase*.json
+*service-account*.json
+*serviceAccount*.json
+google-services.json
+*.pem
+*.key
+*.db
+*.sqlite3
+*.sqlite
 
 # Python Cache
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Logs
+*.log
+
+# Uploads and User Files
+uploads/
+/static/uploads/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Extra / Scratch Files
+extra.txt
+extra*.*

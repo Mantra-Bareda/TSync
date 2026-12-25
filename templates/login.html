@@ -6,10 +6,17 @@
         <h2>Login to TSync</h2>
         
         <div id="login-container" style="display: flex; flex-direction: column; gap: 15px;">
-            <input type="text" id="login-username" class="auth-input" placeholder="Username" required style="margin-bottom:0;" onkeypress="if(event.key === 'Enter') doLogin();">
+            <input type="text" id="login-username" class="auth-input" placeholder="Email ID or Display Name" required style="margin-bottom:0;" onkeypress="if(event.key === 'Enter') doLogin();">
             <input type="password" id="login-password" class="auth-input" placeholder="Password" required style="margin-bottom:0;" onkeypress="if(event.key === 'Enter') doLogin();">
             <button type="button" id="login-btn" class="auth-btn" onclick="doLogin()">Login</button>
         </div>
+        
+        <div style="display: flex; align-items: center; margin: 10px 0; color: var(--muted-fg); font-size: 0.9rem;">
+            <hr style="flex-grow: 1; border: none; border-top: 1px solid var(--border); margin-right: 10px;">
+            OR
+            <hr style="flex-grow: 1; border: none; border-top: 1px solid var(--border); margin-left: 10px;">
+        </div>
+        <button type="button" id="google-login-btn" class="auth-btn" style="background: #db4437; color: white;">Sign in with Google</button>
         
         <a href="{{ url_for('register') }}" class="auth-link" style="margin-top: 20px;">Don't have an account? Register</a>
         
@@ -19,7 +26,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-<script src="{{ url_for('static', filename='js/crypto.js') }}"></script>
+<script src="{{ url_for('static', filename='js/crypto.js') }}?v=4"></script>
 
 <script>
     console.log("Login Script loaded! If you see this, the JS is successfully running."); 
@@ -61,6 +68,19 @@
                         throw new Error("Wrong password or corrupted encryption key.");
                     }
                 } else {
+                    // AUTO-REPAIR: Account has no sync key in DB. Generate one now!
+                    const rawKey = generateMasterSyncKey();
+                    const wrappedKey = wrapSyncKey(rawKey, password);
+                    setActiveKey(rawKey);
+                    
+                    try {
+                        await fetch("{{ url_for('save_sync_key') }}", {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ encrypted_sync_key: wrappedKey })
+                        });
+                    } catch(e) { console.error("Failed to save repaired sync key", e); }
+                    
                     window.location.href = "{{ url_for('index') }}";
                 }
             } else {
@@ -77,5 +97,62 @@
             loginBtn.disabled = false;
         }
     }
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+    // 👇 PASTE YOUR FIREBASE CONFIG HERE 👇
+    const firebaseConfig = {
+    apiKey: "AIzaSyBlhJ8xgo7jsDsr7Ekothpb3lEjmtW38jo",
+    authDomain: "tsync-d794c.firebaseapp.com",
+    projectId: "tsync-d794c",
+    storageBucket: "tsync-d794c.firebasestorage.app",
+    messagingSenderId: "83076739564",
+    appId: "1:83076739564:web:a6285d6920d441ffc650c9",
+    measurementId: "G-PEWGWYHLWE"
+  };
+    // 👆 END FIREBASE CONFIG 👆
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    document.getElementById('google-login-btn').addEventListener('click', () => {
+        signInWithPopup(auth, provider).then(async (result) => {
+            const idToken = await result.user.getIdToken();
+            const errorMsg = document.getElementById('error-msg');
+            
+            fetch("{{ url_for('google_login') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idToken: idToken })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const rawKey = unwrapSyncKey(data.encrypted_sync_key, data.password);
+                    if (rawKey) {
+                        setActiveKey(rawKey);
+                        if (data.password === "TEMP_NO_PASS") {
+                            sessionStorage.setItem('needs_password', 'true');
+                        }
+                        window.location.href = "{{ url_for('index') }}"; 
+                    } else {
+                        errorMsg.innerText = "Crypto Error: Failed to unlock sync key.";
+                        errorMsg.style.display = "block";
+                    }
+                } else {
+                    errorMsg.innerText = data.error;
+                    errorMsg.style.display = "block";
+                }
+            });
+        }).catch((error) => {
+            console.error("Google Sign-In Error", error);
+            document.getElementById('error-msg').innerText = "Google Sign-In Failed: " + error.message + "\n(Make sure to use http://localhost instead of 127.0.0.1)";
+            document.getElementById('error-msg').style.display = "block";
+        });
+    });
 </script>
 {% endblock %}

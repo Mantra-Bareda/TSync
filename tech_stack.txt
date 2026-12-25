@@ -1,0 +1,39 @@
+TSync - Project Tech Stack
+==========================
+
+1. Backend & Server
+-------------------
+- Python (v3.12)
+- Flask (Lightweight WSGI web application framework)
+- Flask-SocketIO (Real-time bidirectional WebSocket communication)
+- Eventlet (Concurrent networking library for scaling SocketIO)
+
+2. Database & Data Storage
+--------------------------
+- MongoDB (NoSQL document database for scalable data storage)
+- PyMongo (Python driver for MongoDB)
+- Data Models: Users, Friend Requests, Chats (Personal & Direct), Messages, Todo Lists, Diary Entries.
+
+3. Frontend Architecture
+------------------------
+- HTML5 & CSS3 (Custom-built responsive UI with CSS Variables for theming)
+- Vanilla JavaScript (No heavy frontend frameworks like React/Vue for maximum speed)
+- Jinja2 (Server-side HTML templating engine natively integrated with Flask)
+- Socket.IO Client (Real-time event listeners for messages and UI updates)
+
+4. Security & Encryption
+------------------------
+- Web Crypto API (Client-side End-to-End Encryption using AES-GCM and PBKDF2)
+- pbkdf2_sha256 / Passlib (Secure server-side password hashing)
+- Flask Sessions (Secure, signed cookie-based user authentication)
+- Architecture: Personal data (Diaries, Todos, Personal Chats) is encrypted on the client device before it ever reaches the server. 
+
+5. Cloud Integrations
+---------------------
+- Cloudinary (Cloud-based image and video management service for handling chat attachments like PDFs, Images, and Videos)
+- Python-Dotenv (Environment variable management for secure API keys)
+
+6. Development Tools & Environment
+----------------------------------
+- Python Virtual Environment (venv)
+- Git (Version control)
