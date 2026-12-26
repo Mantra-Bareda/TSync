@@ -113,6 +113,20 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+@app.context_processor
+def inject_firebase_config():
+    return {
+        'firebase_config': {
+            'apiKey': os.getenv('FIREBASE_API_KEY', ''),
+            'authDomain': os.getenv('FIREBASE_AUTH_DOMAIN', ''),
+            'projectId': os.getenv('FIREBASE_PROJECT_ID', ''),
+            'storageBucket': os.getenv('FIREBASE_STORAGE_BUCKET', ''),
+            'messagingSenderId': os.getenv('FIREBASE_MESSAGING_SENDER_ID', ''),
+            'appId': os.getenv('FIREBASE_APP_ID', ''),
+            'measurementId': os.getenv('FIREBASE_MEASUREMENT_ID', '')
+        }
+    }
+
 @app.route('/register', methods=['GET', 'POST'])
 @limiter.limit("5 per minute")
 def register():

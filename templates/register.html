@@ -49,23 +49,20 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
-    // 👇 PASTE YOUR FIREBASE CONFIG HERE 👇
-    const firebaseConfig = {
-    apiKey: "AIzaSyBlhJ8xgo7jsDsr7Ekothpb3lEjmtW38jo",
-    authDomain: "tsync-d794c.firebaseapp.com",
-    projectId: "tsync-d794c",
-    storageBucket: "tsync-d794c.firebasestorage.app",
-    messagingSenderId: "83076739564",
-    appId: "1:83076739564:web:a6285d6920d441ffc650c9",
-    measurementId: "G-PEWGWYHLWE"
-  };
-    // 👆 END FIREBASE CONFIG 👆
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
+    const firebaseConfig = {{ firebase_config | tojson }};
+    let auth = null;
+    let provider = null;
+    if (firebaseConfig && firebaseConfig.apiKey) {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        provider = new GoogleAuthProvider();
+    }
 
     document.getElementById('google-register-btn').addEventListener('click', () => {
+        if (!auth || !provider) {
+            alert("Google Sign-In is not configured.");
+            return;
+        }
         signInWithPopup(auth, provider).then((result) => {
             const email = result.user.email;
             
